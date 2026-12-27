@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relatório de Vendas GZ</title>
+<style>
+:root{--red:#e60000;--dark:#9f0000;--ink:#172033;--muted:#64748b;--soft:#fdf1f1;--line:#f1e2e2;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;--shadow:0 18px 40px -26px rgba(127,0,0,.45)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#fff 0,#fff6f6 420px,#fbfbfd 100%);min-height:100vh}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.topbar{max-width:1180px;margin:auto;display:flex;align-items:center;gap:16px;padding:12px 20px;flex-wrap:wrap}
+.topbar img{height:42px;width:auto}
+.topbar h1{font-size:20px;margin:0;letter-spacing:-.3px}
+.topbar p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.spacer{flex:1}
+main{max-width:1180px;margin:auto;padding:20px}
+.card{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+h2{font-size:17px;margin:0 0 12px;letter-spacing:-.2px}
+h3{font-size:15px;margin:0 0 12px}
+.muted{color:var(--muted);font-size:13px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font:600 14px "Segoe UI",system-ui,sans-serif;cursor:pointer;background:linear-gradient(135deg,var(--red),var(--dark));color:#fff;box-shadow:0 4px 0 #7f0000;text-decoration:none;display:inline-block}
+.btn:disabled{background:#cbd5e1;box-shadow:none;cursor:default}
+.btn.claro{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px #e2e8f0}
+.btn.peq{padding:6px 10px;font-size:12px}
+.solta{border:2px dashed #f0c4c4;border-radius:16px;padding:26px;text-align:center;background:var(--soft);transition:.2s;cursor:pointer}
+.solta.sobre{border-color:var(--red);background:#ffe4e4}
+.solta strong{display:block;font-size:16px;margin-bottom:6px}
+.trilho{height:8px;border-radius:99px;background:#f3e4e4;overflow:hidden;margin-top:10px}
+.trilho i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),#ff6b6b);transition:width .3s}
+.msg{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;white-space:pre-line}
+.msg.ok{background:#ecfdf3;color:var(--ok)}
+.msg.erro{background:#fef2f2;color:var(--bad)}
+.msg.aviso{background:#fffbeb;color:var(--warn)}
+.filtros{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+select,input{font:14px "Segoe UI",system-ui,sans-serif;padding:8px 10px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:var(--ink);min-width:130px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.kpi{border-radius:16px;padding:14px;background:var(--soft);min-width:0}
+.kpi:first-child{background:linear-gradient(135deg,var(--red),var(--dark));color:#fff}
+.kpi small{font-size:11px;opacity:.85;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+.kpi b{display:block;font-size:20px;margin-top:6px;overflow-wrap:anywhere}
+.kpi span{display:block;font-size:12px;margin-top:4px;opacity:.85}
+.grade{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:820px){.grade{grid-template-columns:1fr}}
+.linhabarra{display:grid;grid-template-columns:minmax(110px,1fr) 2.2fr auto;gap:10px;align-items:center;margin:9px 0;font-size:13px}
+.linhabarra .trilho{margin:0;height:10px}
+.linhabarra .trilho i{transition:width .6s}
+.linhabarra em{font-style:normal;color:var(--muted);font-size:12px;white-space:nowrap}
+.rosca{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut{width:170px;height:170px;border-radius:50%;flex:none;background:#f3e4e4}
+.donut::after{content:"";display:block;width:52%;height:52%;margin:24% auto;border-radius:50%;background:#fff}
+.legenda div{display:flex;align-items:center;gap:8px;font-size:13px;margin:6px 0}
+.legenda i{width:12px;height:12px;border-radius:4px;flex:none}
+.tabela{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.3px}
+tr.indicador td{color:var(--muted);font-style:italic}
+.alerta{padding:10px 12px;border-radius:12px;margin:6px 0;font-size:13px;background:#fffbeb;color:#78350f}
+.alerta.erro{background:#fef2f2;color:#7f1d1d}
+.veu{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:20}
+.veu.aberto{display:flex}
+.janela{background:#fff;border-radius:18px;padding:22px;max-width:700px;width:100%;max-height:88vh;overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.4)}
+.acoes{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.linhacfg{display:grid;grid-template-columns:1fr 1fr 1.6fr auto;gap:8px;margin:8px 0;align-items:center}
+.linhacfg input,.linhacfg select{min-width:0;width:100%}
+.previa{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:10px 0}
+.previa td{font-size:12px;white-space:nowrap;text-align:left}
+.previa tr.cab td{background:#fff0f0;font-weight:700}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:10px}
+.campos label{font-size:13px;color:var(--ink)}
+.hidden{display:none!important}
+.dica{font-size:12px;color:var(--muted);margin:8px 0 0}
+.comp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}
+.up{color:var(--ok)}
+.down{color:var(--bad)}
+.lista{margin:6px 0 0;padding:0;list-style:none}
+.lista li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <img id="logo" alt="Grupo Líder" src="__LOGO__">
+    <div>
+      <h1>Relatório de Vendas GZ</h1>
+      <p id="subtitulo">Carregando…</p>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn claro" href="/?t=__TOKEN__">← Ticket Médio</a>
+    <button class="btn claro" id="abrirCfg" type="button">Agrupamentos</button>
+  </div>
+</header>
+
+<main>
+  <section class="card" aria-labelledby="t-importar">
+    <h2 id="t-importar">1 · Importar relatório</h2>
+    <div class="solta" id="solta" tabindex="0">
+      <strong>Arraste o relatório aqui</strong>
+      <span class="muted">TXT, XLS ou XLSX exportado do sistema de vendas</span>
+      <div style="margin-top:12px"><button class="btn" id="escolher" type="button">Escolher arquivo</button></div>
+    </div>
+    <input type="file" id="arquivo" accept=".txt,.xls,.xlsx" hidden>
+    <div id="progresso" class="hidden">
+      <div class="trilho"><i id="barra"></i></div>
+      <small class="muted" id="progTxt"></small>
+    </div>
+    <div id="msg" class="msg hidden" role="status"></div>
+
+    <div id="mapa" class="hidden">
+      <h3 style="margin-top:16px">Associar as colunas</h3>
+      <p class="muted">Confira a linha do cabeçalho e escolha a coluna de cada campo. A associação fica salva para os próximos arquivos com o mesmo layout.</p>
+      <label style="max-width:220px">Linha do cabeçalho
+        <input type="number" id="mapaLinha" min="1" value="1">
+      </label>
+      <div class="campos" id="mapaCampos"></div>
+      <div class="previa tabela" id="previa"></div>
+      <div class="acoes">
+        <button class="btn claro" id="mapaCancelar" type="button">Cancelar</button>
+        <button class="btn" id="mapaSalvar" type="button">Importar com estas colunas</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="t-filtros">
+    <h2 id="t-filtros">2 · Filtros e exportação</h2>
+    <div class="filtros">
+      <label>Loja <select id="fLoja"></select></label>
+      <label>De <input type="date" id="fIni"></label>
+      <label>Até <input type="date" id="fFim"></label>
+      <label>Departamento <select id="fDepto"></select></label>
+      <button class="btn claro" id="fLimpar" type="button">Limpar</button>
+      <div class="spacer"></div>
+      <button class="btn claro" data-formato="xlsx" type="button">Excel</button>
+      <button class="btn claro" data-formato="pdf" type="button">PDF</button>
+      <button class="btn claro" data-formato="csv" type="button">CSV</button>
+    </div>
+    <p class="dica">Sem datas, o painel mostra todos os relatórios importados da loja escolhida. Com datas, soma os dias do intervalo.</p>
+  </section>
+
+  <section class="card" aria-labelledby="t-resumo">
+    <h2 id="t-resumo">3 · Painel de vendas</h2>
+    <div class="kpis" id="kpis"></div>
+    <div id="resumoAlerta"></div>
+  </section>
+
+  <div class="grade">
+    <section class="card"><h3>Faturamento por departamento</h3><div id="grafDepto"></div></section>
+    <section class="card"><h3>Participação percentual por setor</h3><div class="rosca"><div class="donut" id="donut"></div><div class="legenda" id="legenda"></div></div></section>
+    <section class="card"><h3>Comparação de vendas entre grupos</h3><div id="grafGrupos"></div></section>
+    <section class="card"><h3>Ranking: maiores faturamentos</h3><div id="grafRanking"></div></section>
+  </div>
+
+  <section class="card" aria-labelledby="t-deptos">
+    <h3 id="t-deptos">Departamentos e indicadores</h3>
+    <div class="tabela"><table id="tabDepto"></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="t-comp">
+    <h2 id="t-comp">4 · Comparar períodos</h2>
+    <div class="filtros">
+      <label>Comparar por
+        <select id="compTipo">
+          <option value="dia">Dia</option>
+          <option value="semana">Semana</option>
+          <option value="mes">Mês</option>
+          <option value="ano">Ano</option>
+        </select>
+      </label>
+      <label>Período anterior (qualquer data dele) <input type="date" id="compA"></label>
+      <label>Período atual (qualquer data dele) <input type="date" id="compB"></label>
+      <button class="btn" id="compRodar" type="button">Comparar</button>
+    </div>
+    <div id="comparacao"></div>
+  </section>
+
+  <section class="card" aria-labelledby="t-hist">
+    <h2 id="t-hist">5 · Histórico de importações</h2>
+    <p class="dica">Nada é apagado. Quando um relatório é substituído, o anterior fica marcado como substituído.</p>
+    <div class="tabela"><table id="tabHist"></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="t-val">
+    <h2 id="t-val">6 · Validação dos valores</h2>
+    <p class="muted">Compara a soma dos departamentos com o total de cada relatório e confere venda líquida e rateio.</p>
+    <div id="validacao"></div>
+  </section>
+</main>
+
+<div class="veu" id="veuCfg" role="dialog" aria-modal="true" aria-labelledby="cfgTitulo">
+  <div class="janela">
+    <h2 id="cfgTitulo">Agrupamentos e indicadores</h2>
+    <p class="muted">Cada código de departamento (6 dígitos) pode estar em apenas um grupo. Separe os códigos por vírgula. O que não estiver em nenhum grupo aparece em “Demais departamentos”.</p>
+    <h3 style="margin-top:14px">Grupos</h3>
+    <div id="cfgGrupos"></div>
+    <button class="btn claro peq" id="addGrupo" type="button">+ Grupo</button>
+    <h3 style="margin-top:20px">Indicadores “Sem …”</h3>
+    <p class="muted">Base (grupo ou total da loja) menos os departamentos excluídos.</p>
+    <div id="cfgExcl"></div>
+    <button class="btn claro peq" id="addExcl" type="button">+ Indicador</button>
+    <div id="cfgMsg" class="msg erro hidden" role="alert"></div>
+    <div class="acoes">
+      <button class="btn claro" id="cfgFechar" type="button">Cancelar</button>
+      <button class="btn" id="cfgSalvar" type="button">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="veu" id="veuPergunta" role="dialog" aria-modal="true">
+  <div class="janela">
+    <h2 id="perguntaTitulo"></h2>
+    <p id="perguntaTxt" style="white-space:pre-line"></p>
+    <div class="acoes" id="perguntaAcoes"></div>
+  </div>
+</div>
+
+<script>
+const TOKEN = "__TOKEN__";
+const $ = id => document.getElementById(id);
+const CORES = ["#e60000","#9f0000","#f97316","#64748b","#0f766e","#7c3aed","#eab308","#0ea5e9","#84cc16","#db2777"];
+const estado = {config: {grupos: [], exclusoes: []}, relatorios: [], lojas: [], visao: null, mapa: null};
+
+function el(tag, props = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (v === undefined || v === null) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v);
+  }
+  for (const f of filhos.flat()) {
+    if (f === null || f === undefined || f === false) continue;
+    e.append(f instanceof Node ? f : document.createTextNode(String(f)));
+  }
+  return e;
+}
+const moeda = v => v == null ? "—" : "R$ " + Number(v).toLocaleString("pt-BR", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const numero = (v, d = 0) => v == null ? "—" : Number(v).toLocaleString("pt-BR", {minimumFractionDigits: d, maximumFractionDigits: d});
+const pct = (v, d = 2) => v == null ? "—" : numero(v * 100, d) + "%";
+const variacao = v => v == null ? "—" : (v >= 0 ? "+" : "") + pct(v, 1);
+const classeVar = v => v == null ? "" : v >= 0 ? "up" : "down";
+const dataBr = iso => iso ? iso.split("-").reverse().join("/") : "";
+const dataHora = iso => iso ? dataBr(iso.slice(0, 10)) + " " + iso.slice(11, 16) : "";
+
+async function api(caminho, corpo, cabecalhos = {}) {
+  const opcoes = {method: "POST", headers: {"X-Token": TOKEN, ...cabecalhos}};
+  if (corpo instanceof Blob) {
+    opcoes.body = corpo;
+    opcoes.headers["Content-Type"] = "application/octet-stream";
+  } else if (corpo !== undefined) {
+    opcoes.body = JSON.stringify(corpo);
+    opcoes.headers["Content-Type"] = "application/json";
+  }
+  let r;
+  try { r = await fetch("/api/" + caminho, opcoes); }
+  catch (e) { throw new Error("O programa foi encerrado. Feche esta janela e abra o app de novo."); }
+  const j = await r.json().catch(() => ({erro: "Resposta inesperada do programa."}));
+  if (!r.ok) throw new Error(j.erro || "Não deu certo. Tente de novo.");
+  return j;
+}
+
+function aviso(texto, tipo = "ok") {
+  const m = $("msg");
+  m.className = "msg " + tipo;
+  m.textContent = texto;
+}
+const esconderAviso = () => { $("msg").className = "msg hidden"; };
+
+function pergunta(titulo, texto, botoes) {
+  return new Promise(resolver => {
+    $("perguntaTitulo").textContent = titulo;
+    $("perguntaTxt").textContent = texto;
+    const acoes = $("perguntaAcoes");
+    acoes.replaceChildren();
+    for (const [rotulo, valor, classe] of botoes) {
+      acoes.append(el("button", {class: "btn " + (classe || ""), type: "button", text: rotulo,
+        onclick: () => { $("veuPergunta").classList.remove("aberto"); resolver(valor); }}));
+    }
+    $("veuPergunta").classList.add("aberto");
+  });
+}
+
+// ---------------------------------------------------------- importacao
+async function executarImportacao(arquivo, opcoes = {}) {
+  const cab = {"X-Nome": encodeURIComponent(arquivo ? arquivo.name : "relatorio")};
+  if (opcoes.substituir) cab["X-Substituir"] = "1";
+  if (opcoes.mapa) cab["X-Mapa"] = encodeURIComponent(JSON.stringify(opcoes.mapa));
+  if (opcoes.pendente) cab["X-Pendente"] = opcoes.pendente;
+  $("progresso").classList.remove("hidden");
+  $("barra").style.width = "2%";
+  $("progTxt").textContent = "Enviando o arquivo…";
+  const {job} = await api("gz/importar", arquivo || new Blob([]), cab);
+  for (;;) {
+    await new Promise(r => setTimeout(r, 350));
+    const j = await api("gz/job", {id: job});
+    $("barra").style.width = (j.p || 0) + "%";
+    $("progTxt").textContent = j.t || "";
+    if (j.estado !== "executando") return j;
+  }
+}
+
+async function enviarArquivo(arquivo, opcoes = {}) {
+  if (arquivo && !/\.(txt|xls|xlsx)$/i.test(arquivo.name)) {
+    aviso("Escolha um arquivo TXT, XLS ou XLSX.", "erro");
+    return;
+  }
+  esconderAviso();
+  $("mapa").classList.add("hidden");
+  let job;
+  try {
+    job = await executarImportacao(arquivo, opcoes);
+  } catch (e) {
+    $("progresso").classList.add("hidden");
+    aviso(e.message, "erro");
+    return;
+  }
+  $("progresso").classList.add("hidden");
+  const r = job.resultado || {};
+  if (job.estado === "erro") return aviso(job.erro, "erro");
+  if (job.estado === "ja_importado") {
+    return aviso(`Este arquivo já foi importado (relatório de ${dataBr(r.data)}, importado em ${dataHora(r.importado_em)}). Nada foi duplicado.`, "aviso");
+  }
+  if (job.estado === "estrutura") return abrirMapa(r);
+  if (job.estado === "conflito") return perguntarSubstituir(r);
+  const avisos = (r.avisos || []).concat((r.validacoes || []).filter(v => v.nivel !== "ok").map(v => v.mensagem));
+  const texto = `Relatório de ${dataBr(r.data)} da loja ${r.loja || "(não identificada)"} importado com sucesso.` +
+    (r.substituiu ? "\nO relatório anterior foi marcado como substituído." : "") +
+    (avisos.length ? "\n\nConfira:\n• " + avisos.join("\n• ") : "");
+  aviso(texto, avisos.length ? "aviso" : "ok");
+  await carregarTudo();
+}
+
+async function perguntarSubstituir(r) {
+  const ok = await pergunta("Já existe este período",
+    `Já há um relatório da loja ${r.loja || "(não identificada)"} para ${dataBr(r.data)}, importado em ${dataHora(r.importado_em)}.\n\n` +
+    "Se substituir, o relatório antigo não é apagado: fica no histórico como substituído.",
+    [["Manter o anterior", false, "claro"], ["Substituir", true]]);
+  if (!ok) return aviso("Nada foi alterado. O relatório anterior continua valendo.", "aviso");
+  await enviarArquivo(null, {pendente: r.pendente, substituir: true});
+}
+
+// ---------------------------------------------------------- associar colunas
+function abrirMapa(r) {
+  estado.mapa = {pendente: r.pendente, previa: r.previa || [], campos: r.campos || []};
+  aviso(r.mensagem || "Não reconheci a estrutura deste arquivo.", "aviso");
+  $("mapa").classList.remove("hidden");
+  const largura = Math.max(1, ...estado.mapa.previa.map(l => l.length));
+  const cont = $("mapaCampos");
+  cont.replaceChildren();
+  for (const c of estado.mapa.campos) {
+    const sel = el("select", {"data-campo": c.campo, onchange: () => {}});
+    sel.append(new Option("— não existe neste arquivo —", ""));
+    for (let j = 0; j < largura; j++) sel.append(new Option(`Coluna ${j + 1}`, String(j)));
+    if (c.obrigatorio) sel.dataset.obrigatorio = "1";
+    cont.append(el("label", {}, c.rotulo + (c.obrigatorio ? " *" : ""), sel));
+  }
+  $("mapaLinha").value = "1";
+  atualizarPrevia();
+  $("mapa").scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function atualizarPrevia() {
+  const linha = Math.max(1, Number($("mapaLinha").value) || 1);
+  const cabecalho = estado.mapa.previa[linha - 1] || [];
+  for (const sel of document.querySelectorAll("#mapaCampos select")) {
+    const atual = sel.value;
+    const largura = Math.max(1, ...estado.mapa.previa.map(l => l.length));
+    sel.replaceChildren(new Option("— não existe neste arquivo —", ""));
+    for (let j = 0; j < largura; j++) {
+      const t = cabecalho[j] ? ` — ${cabecalho[j]}` : "";
+      sel.append(new Option(`Coluna ${j + 1}${t}`, String(j)));
+    }
+    sel.value = atual;
+  }
+  const tabela = el("table");
+  estado.mapa.previa.forEach((linhaDados, i) => {
+    const tr = el("tr", {class: i + 1 === linha ? "cab" : ""}, el("td", {text: i + 1}));
+    for (const c of linhaDados) tr.append(el("td", {text: c}));
+    tabela.append(tr);
+  });
+  $("previa").replaceChildren(tabela);
+}
+$("mapaLinha").addEventListener("input", atualizarPrevia);
+$("mapaCancelar").onclick = () => { $("mapa").classList.add("hidden"); estado.mapa = null; esconderAviso(); };
+$("mapaSalvar").onclick = async () => {
+  const campos = {};
+  for (const sel of document.querySelectorAll("#mapaCampos select")) {
+    campos[sel.dataset.campo] = sel.value === "" ? null : Number(sel.value);
+    if (sel.dataset.obrigatorio && sel.value === "") {
+      return aviso(`Escolha a coluna de “${sel.closest("label").firstChild.textContent.replace(" *", "")}”.`, "erro");
+    }
+  }
+  const linha = Math.max(1, Number($("mapaLinha").value) || 1);
+  await enviarArquivo(null, {pendente: estado.mapa.pendente, mapa: {linha, campos}});
+};
+
+// ---------------------------------------------------------- filtros e painel
+const filtros = () => ({loja: $("fLoja").value, inicio: $("fIni").value, fim: $("fFim").value, depto: $("fDepto").value});
+
+function preencherLojas() {
+  const atual = $("fLoja").value;
+  const lojas = estado.lojas;
+  $("fLoja").replaceChildren(new Option("Todas as lojas", ""), ...lojas.map(l => new Option("Loja " + l, l)));
+  $("fLoja").value = lojas.includes(atual) ? atual : (estado.relatorios[0] ? estado.relatorios[0].loja : "");
+}
+
+function preencherDeptos(opcoes) {
+  const atual = $("fDepto").value;
+  $("fDepto").replaceChildren(new Option("Todos", ""), ...opcoes.map(d => new Option(`${d.codigo} ${d.nome}`, d.codigo)));
+  $("fDepto").value = opcoes.some(d => d.codigo === atual) ? atual : "";
+}
+
+function barras(alvo, itens, formatar) {
+  const max = Math.max(0, ...itens.map(i => i.valor || 0));
+  alvo.replaceChildren(...itens.map(i => el("div", {class: "linhabarra"},
+    el("span", {text: i.nome}),
+    el("div", {class: "trilho"}, el("i", {style: `width:${max ? Math.max(0, (i.valor || 0) / max * 100) : 0}%;background:${i.cor || "linear-gradient(90deg,#e60000,#ff6b6b)"}`})),
+    el("em", {text: formatar(i)}))));
+  if (!itens.length) alvo.append(el("p", {class: "muted", text: "Sem dados para mostrar."}));
+}
+
+function renderKpis(v) {
+  const t = v.filtro || v.total;
+  const titulo = v.filtro ? `Departamento ${v.filtro.codigo} · ` : "";
+  $("kpis").replaceChildren(
+    kpi("Faturamento total", moeda(t.faturamento), titulo + "valor considerado"),
+    kpi("Venda líquida total", moeda(t.liquida), "venda líquida"),
+    kpi("Quantidade de clientes", numero(t.clientes), `${numero(t.quantidade)} itens vendidos`),
+    kpi("Ticket médio geral", moeda(t.ticket), "faturamento ÷ clientes"),
+    kpi("Departamentos", numero(t.departamentos), "com venda no período"),
+    kpi("Data e loja", v.periodo || "—", v.lojas.length ? "Loja " + v.lojas.join(", ") : "sem relatório no filtro"));
+}
+const kpi = (rotulo, valor, sub) => el("div", {class: "kpi"}, el("small", {text: rotulo}), el("b", {text: valor}), el("span", {text: sub}));
+
+function renderGraficos(v) {
+  const deps = v.departamentos.filter(d => d.faturamento > 0);
+  barras($("grafDepto"), deps.map(d => ({nome: d.nome, valor: d.faturamento, cor: null, d})),
+    i => `${moeda(i.valor)} · ${pct(i.d.participacao, 1)}`);
+  const grupos = v.grupos.filter(g => g.faturamento > 0);
+  const total = grupos.reduce((a, g) => a + g.faturamento, 0);
+  let acum = 0;
+  const partes = grupos.map((g, i) => {
+    const ini = acum, fim = acum + (total ? g.faturamento / total * 100 : 0);
+    acum = fim;
+    return `${CORES[i % CORES.length]} ${ini.toFixed(3)}% ${fim.toFixed(3)}%`;
+  });
+  $("donut").style.background = partes.length ? `conic-gradient(${partes.join(",")})` : "#f3e4e4";
+  $("legenda").replaceChildren(...grupos.map((g, i) => el("div", {},
+    el("i", {style: `background:${CORES[i % CORES.length]}`}), `${g.nome}: ${pct(g.participacao, 1)} · ${moeda(g.faturamento)}`)));
+  barras($("grafGrupos"), grupos.map((g, i) => ({nome: g.nome, valor: g.faturamento, cor: CORES[i % CORES.length]})),
+    i => `${moeda(i.valor)} · ${pct(grupos[0] && total ? i.valor / total : 0, 1)}`);
+  barras($("grafRanking"), v.ranking.filter(d => d.faturamento > 0).map((d, i) => ({nome: `${i + 1}. ${d.nome}`, valor: d.faturamento})),
+    i => moeda(i.valor));
+}
+
+function renderTabela(v) {
+  const cab = el("tr", {}, ...["Código", "Departamento", "Grupo", "Venda", "Venda líquida", "Clientes", "Ticket médio", "Participação"].map(t => el("th", {text: t})));
+  const linhas = v.departamentos.map(d => el("tr", {},
+    el("td", {text: d.codigo}), el("td", {text: d.nome}), el("td", {text: d.grupo}),
+    el("td", {text: moeda(d.venda)}), el("td", {text: moeda(d.liquida)}), el("td", {text: numero(d.clientes)}),
+    el("td", {text: moeda(d.ticket)}), el("td", {text: pct(d.participacao)})));
+  const indicadores = v.exclusoes.map(e => el("tr", {class: "indicador"},
+    el("td", {text: "—"}), el("td", {text: e.nome + ` (base: ${e.base})`}), el("td", {text: "indicador"}),
+    el("td", {text: moeda(e.venda)}), el("td", {text: moeda(e.liquida)}), el("td", {text: numero(e.clientes)}),
+    el("td", {text: moeda(e.ticket)}), el("td", {text: pct(e.participacao)})));
+  const t = v.total;
+  const rodape = el("tr", {style: "font-weight:700"}, el("td", {text: ""}), el("td", {text: "Total da loja"}), el("td", {text: ""}),
+    el("td", {text: moeda(t.venda)}), el("td", {text: moeda(t.liquida)}), el("td", {text: numero(t.clientes)}),
+    el("td", {text: moeda(t.ticket)}), el("td", {text: "100,00%"}));
+  $("tabDepto").replaceChildren(cab, ...linhas, rodape, ...indicadores);
+  if (!v.departamentos.length) $("tabDepto").append(el("tr", {}, el("td", {colspan: 8, text: "Nenhum departamento no filtro."})));
+}
+
+function renderValidacao(v) {
+  const alvo = $("validacao");
+  if (!v.alertas.length) {
+    alvo.replaceChildren(el("p", {class: "msg ok", text: "Todos os valores conferem com os relatórios no filtro."}));
+  } else {
+    alvo.replaceChildren(...v.alertas.map(a => el("div", {class: "alerta " + (a.nivel === "erro" ? "erro" : ""),
+      text: `${dataBr(a.data)} · loja ${a.loja || "?"} · ${a.mensagem}` +
+        (a.esperado != null ? ` (calculado: ${a.esperado}, informado: ${a.informado})` : "")})));
+  }
+  $("resumoAlerta").replaceChildren(v.alertas.length
+    ? el("p", {class: "alerta", text: `${v.alertas.length} alerta(s) no filtro. Veja a seção 6.`})
+    : el("p", {class: "dica", text: "Valores conferidos sem divergências."}));
+}
+
+function renderHistorico() {
+  const cab = el("tr", {}, ...["Data", "Loja", "Período", "Importado em", "Faturamento", "Situação", "Alertas", ""].map(t => el("th", {text: t})));
+  const linhas = estado.relatorios.map(r => el("tr", {},
+    el("td", {text: dataBr(r.data)}), el("td", {text: r.loja || "—"}), el("td", {text: r.periodo}),
+    el("td", {text: dataHora(r.importado_em)}), el("td", {text: moeda(r.faturamento)}),
+    el("td", {text: r.substituido ? "substituído" : "ativo"}), el("td", {text: r.alertas || "0"}),
+    el("td", {}, el("button", {class: "btn claro peq", type: "button", text: "Ver", onclick: () => {
+      $("fLoja").value = r.loja; $("fIni").value = r.data; $("fFim").value = r.data; $("fDepto").value = "";
+      carregarVisao();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    }}))));
+  $("tabHist").replaceChildren(cab, ...linhas);
+  if (!linhas.length) $("tabHist").append(el("tr", {}, el("td", {colspan: 8, text: "Nenhum relatório importado ainda."})));
+}
+
+function renderTudo(v) {
+  $("subtitulo").textContent = `${v.lojas.length ? "Loja " + v.lojas.join(", ") : "Nenhuma loja no filtro"} · ` +
+    `${v.periodo || "sem período"} · ${v.dias_com_dados} dia(s) com relatório`;
+  renderKpis(v);
+  renderGraficos(v);
+  renderTabela(v);
+  renderValidacao(v);
+  renderHistorico();
+  if (!v.dias.length) aviso("Nenhum relatório importado para este filtro. Importe o relatório na seção 1 ou escolha outra loja e datas.", "aviso");
+}
+
+async function carregarLista() {
+  const l = await api("gz/lista", {});
+  estado.config = l.config;
+  estado.relatorios = l.relatorios;
+  estado.lojas = l.lojas;
+  preencherLojas();
+  if (!$("compB").value && l.relatorios[0]) {
+    $("compB").value = l.relatorios[0].data;
+    const d = new Date(l.relatorios[0].data + "T00:00:00");
+    d.setDate(d.getDate() - 7);
+    $("compA").value = d.toISOString().slice(0, 10);
+  }
+}
+
+async function carregarVisao() {
+  try {
+    const v = await api("gz/visao", filtros());
+    estado.visao = v;
+    const opcoesAtuais = [...$("fDepto").options].map(o => o.value).join("|");
+    const novas = v.opcoes_departamento.map(d => d.codigo).join("|");
+    if (opcoesAtuais !== "|" + novas && !(opcoesAtuais === "" && novas === "")) preencherDeptos(v.opcoes_departamento);
+    renderTudo(v);
+  } catch (e) {
+    aviso(e.message, "erro");
+  }
+}
+
+async function carregarTudo() {
+  try {
+    await carregarLista();
+    await carregarVisao();
+  } catch (e) {
+    aviso(e.message, "erro");
+  }
+}
+
+["fLoja", "fIni", "fFim", "fDepto"].forEach(id => $(id).addEventListener("change", carregarVisao));
+$("fLimpar").onclick = () => { $("fIni").value = ""; $("fFim").value = ""; $("fDepto").value = ""; carregarVisao(); };
+document.querySelectorAll("[data-formato]").forEach(b => b.onclick = () => {
+  if (!estado.visao || !estado.visao.dias.length) return aviso("Não há dados no filtro para exportar.", "aviso");
+  const f = filtros();
+  const q = new URLSearchParams({formato: b.dataset.formato, t: TOKEN, loja: f.loja, inicio: f.inicio, fim: f.fim, depto: f.depto});
+  window.open("/api/gz/exportar?" + q.toString(), "_blank");
+});
+
+// ---------------------------------------------------------- comparacao
+$("compRodar").onclick = async () => {
+  const alvo = $("comparacao");
+  try {
+    const r = await api("gz/comparar", {tipo: $("compTipo").value, a: $("compA").value, b: $("compB").value, loja: $("fLoja").value});
+    alvo.replaceChildren(...renderComparacao(r));
+  } catch (e) {
+    alvo.replaceChildren(el("div", {class: "msg erro", text: e.message}));
+  }
+};
+
+function renderComparacao(r) {
+  const a = r.anterior, b = r.atual;
+  const cartoes = el("div", {class: "comp"},
+    kpi("Venda anterior", moeda(a.faturamento), a.periodo + ` · ${a.dias} dia(s)`),
+    kpi("Venda atual", moeda(b.faturamento), b.periodo + ` · ${b.dias} dia(s)`),
+    el("div", {class: "kpi"}, el("small", {text: "Diferença"}),
+      el("b", {class: classeVar(r.diferenca), text: moeda(r.diferenca)}), el("span", {class: classeVar(r.variacao), text: "variação " + variacao(r.variacao)})),
+    el("div", {class: "kpi"}, el("small", {text: "Ticket médio"}),
+      el("b", {text: `${moeda(a.ticket)} → ${moeda(b.ticket)}`}), el("span", {text: r.ticket_diferenca == null ? "—" : "diferença " + moeda(r.ticket_diferenca)})),
+    el("div", {class: "kpi"}, el("small", {text: "Clientes"}),
+      el("b", {text: `${numero(a.clientes)} → ${numero(b.clientes)}`}), el("span", {class: classeVar(r.clientes_variacao), text: "variação " + variacao(r.clientes_variacao)})));
+  const lista = (titulo, itens) => el("div", {}, el("h3", {text: titulo}),
+    itens.length ? el("ul", {class: "lista"}, ...itens.map(i => el("li", {},
+      el("span", {text: `${i.nome} (${i.codigo})`}),
+      el("span", {class: classeVar(i.diferenca), text: `${moeda(i.diferenca)} · ${variacao(i.variacao)}`}))))
+      : el("p", {class: "muted", text: "Nenhum departamento."}));
+  return [cartoes, el("div", {class: "grade", style: "margin-top:16px"},
+    lista("Departamentos que cresceram", r.cresceram), lista("Departamentos que tiveram queda", r.cairam))];
+}
+
+// ---------------------------------------------------------- agrupamentos
+function linhaGrupo(g) {
+  const nome = el("input", {value: g.nome || "", placeholder: "Nome do grupo", "data-k": "nome"});
+  const codigos = el("input", {value: (g.codigos || []).join(", "), placeholder: "000100, 000102", "data-k": "codigos"});
+  const linha = el("div", {class: "linhacfg"}, nome, codigos, el("span"), el("button", {class: "btn claro peq", type: "button", text: "Remover"}));
+  linha.querySelector("button").onclick = () => linha.remove();
+  return linha;
+}
+
+function linhaExclusao(e) {
+  const nome = el("input", {value: e.nome || "", placeholder: "Nome do indicador", "data-k": "nome"});
+  const base = el("select", {"data-k": "base"});
+  const opcoes = ["Total da loja", ...estado.config.grupos.map(g => g.nome)];
+  if (e.base && !opcoes.includes(e.base)) opcoes.push(e.base);
+  for (const o of opcoes) base.append(new Option(o, o));
+  base.value = e.base || "Total da loja";
+  const codigos = el("input", {value: (e.codigos || []).join(", "), placeholder: "000300, 000110", "data-k": "codigos"});
+  const linha = el("div", {class: "linhacfg"}, nome, base, codigos, el("button", {class: "btn claro peq", type: "button", text: "Remover"}));
+  linha.querySelector("button").onclick = () => linha.remove();
+  return linha;
+}
+
+$("abrirCfg").onclick = () => {
+  $("cfgMsg").className = "msg erro hidden";
+  $("cfgGrupos").replaceChildren(...estado.config.grupos.map(linhaGrupo));
+  $("cfgExcl").replaceChildren(...estado.config.exclusoes.map(linhaExclusao));
+  $("veuCfg").classList.add("aberto");
+};
+$("addGrupo").onclick = () => $("cfgGrupos").append(linhaGrupo({nome: "", codigos: []}));
+$("addExcl").onclick = () => $("cfgExcl").append(linhaExclusao({nome: "", base: "Total da loja", codigos: []}));
+$("cfgFechar").onclick = () => $("veuCfg").classList.remove("aberto");
+$("cfgSalvar").onclick = async () => {
+  const grupos = [...$("cfgGrupos").children].map(l => ({nome: l.querySelector('[data-k="nome"]').value, codigos: l.querySelector('[data-k="codigos"]').value}));
+  const exclusoes = [...$("cfgExcl").children].map(l => ({nome: l.querySelector('[data-k="nome"]').value,
+    base: l.querySelector('[data-k="base"]').value, codigos: l.querySelector('[data-k="codigos"]').value}));
+  try {
+    estado.config = await api("gz/config", {config: {grupos, exclusoes}});
+    $("veuCfg").classList.remove("aberto");
+    aviso("Agrupamentos salvos. O painel foi recalculado com a nova configuração.", "ok");
+    await carregarVisao();
+  } catch (e) {
+    $("cfgMsg").textContent = e.message;
+    $("cfgMsg").className = "msg erro";
+  }
+};
+
+// ---------------------------------------------------------- arrastar e soltar
+const solta = $("solta");
+solta.onclick = () => $("arquivo").click();
+solta.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("arquivo").click(); } };
+$("escolher").onclick = e => { e.stopPropagation(); $("arquivo").click(); };
+$("arquivo").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) enviarArquivo(f); };
+addEventListener("dragover", e => { e.preventDefault(); solta.classList.add("sobre"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) solta.classList.remove("sobre"); });
+addEventListener("drop", e => {
+  e.preventDefault();
+  solta.classList.remove("sobre");
+  const f = e.dataTransfer.files[0];
+  if (f) enviarArquivo(f);
+});
+
+setInterval(() => api("sinal", {}).catch(() => {}), 10000);
+carregarTudo();
+</script>
+</body>
+</html>
